@@ -27,10 +27,10 @@
   ansible.builtin.git:
     repo: https://github.com/smallstep/certificates.git
     dest: /var/lib/smallstep/certificates
-    version: v0.28.1
+    version: v0.30.2
   register: smallstep_certificates_git
 
-- name: Build and Install step-ca  # noqa: no-handler
+- name: Build and Install step-ca # noqa: no-handler
   ansible.builtin.command:
     cmd: make install GOFLAGS=""
     chdir: /var/lib/smallstep/certificates
@@ -118,7 +118,7 @@
   changed_when: false
   register: homelab_root_fingerprint
 
-- name: Update CA Trust  # noqa: no-handler
+- name: Update CA Trust # noqa: no-handler
   ansible.builtin.command: update-ca-certificates -f
   changed_when: false
   when: homelab_root.changed
