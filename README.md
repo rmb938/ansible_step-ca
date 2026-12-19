@@ -187,3 +187,13 @@ TODO:
 ```
 ansible-playbook -i hosts site.yaml -v --diff
 ```
+
+## Firewall
+
+`/etc/nftables.conf` (table `inet step_ca_host`) drops inbound traffic except: everything on `tailscale0`,
+Tailscale UDP 41641, ICMP, DHCP replies, and TCP 80 (CRL), 443 (CA), the RA ports and 9100 (node_exporter).
+SSH (22) is not open on the LAN; use Tailscale SSH (the inventory host is the tailnet name).
+
+Change the rules with `sudo nft -f /etc/nftables.conf`, not `systemctl restart nftables`: the service's stop
+runs `nft flush ruleset`, which also removes Tailscale's tables. If the rules lock you out, use the console and
+`sudo nft delete table inet step_ca_host`.

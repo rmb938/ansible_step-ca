@@ -237,3 +237,6 @@
   vars:
     should_restart: "{{ smallstep_certificates_git.changed or smallstep_ra_systemd_service_template.changed }}"
     root_fingerprint: "{{ homelab_root_fingerprint.stdout }}"
+
+- name: Host firewall
+  ansible.builtin.include_tasks: firewall.yaml

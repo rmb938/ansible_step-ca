@@ -1,0 +1,28 @@
+---
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: Place nftables config
+  ansible.builtin.template:
+    src: etc/nftables.conf
+    dest: /etc/nftables.conf
+    mode: "0755"
+    owner: root
+    group: root
+    validate: /usr/sbin/nft -c -f %s
+  register: nftables_config
+
+# Loaded with nft -f (atomic, only replaces our table) rather than restarting
+# nftables.service, whose stop flushes Tailscale's tables too.
+- name: Load nftables config # noqa: no-handler
+  ansible.builtin.command:
+    cmd: /usr/sbin/nft -f /etc/nftables.conf
+  changed_when: true
+  when: nftables_config.changed
+
+- name: Enable nftables at boot
+  ansible.builtin.systemd_service:
+    name: nftables.service
+    enabled: true
