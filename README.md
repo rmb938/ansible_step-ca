@@ -184,6 +184,10 @@ TODO:
 
 ## Run
 
+Install (or refresh) the roles first. `--keep-scm-meta` keeps each role's `.git`, which the `ansible_managed`
+header in `ansible.cfg` reads with `git log`; without it templating fails with "returned 128".
+
 ```
+ansible-galaxy install -r requirements.yml --force --keep-scm-meta
 ansible-playbook -i hosts site.yaml -v --diff
 ```
