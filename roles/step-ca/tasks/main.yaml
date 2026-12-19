@@ -2,15 +2,35 @@
 # Without these step-ca errors with
 # Error: open pkcs11:id=05: getPublicKey failed: error finding key with uri pkcs11:id=05: unsupported elliptic curve
 # Noble is on a old version, 2.2.0.
-- name: Install newer libykpiv2
-  ansible.builtin.apt:
-    deb: https://launchpad.net/ubuntu/+archive/primary/+files/libykpiv2_2.5.2-1_arm64.deb
-    state: present
+- name: Create yubico deb cache dir
+  ansible.builtin.file:
+    path: /var/cache/step-ca-debs
+    state: directory
+    mode: "0755"
 
-- name: Install newer ykcs11
-  ansible.builtin.apt:
-    deb: https://launchpad.net/ubuntu/+archive/primary/+files/ykcs11_2.5.2-1_arm64.deb
-    state: present
+- name: Download newer libykpiv2 and ykcs11
+  ansible.builtin.get_url:
+    url: https://launchpad.net/ubuntu/+archive/primary/+files/{{ item.name }}
+    dest: /var/cache/step-ca-debs/{{ item.name }}
+    checksum: sha256:{{ item.sha256 }}
+    mode: "0644"
+  loop: "{{ step_ca_ykcs11_debs }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# One transaction: ykcs11 depends on the exact libykpiv2 version. The apt
+# module checks each deb with python-apt's check_breaks_existing_packages(),
+# which refuses a new libykpiv2 while the old ykcs11 is installed.
+- name: Install newer libykpiv2 and ykcs11 # noqa: command-instead-of-module
+  ansible.builtin.command:
+    cmd: >-
+      apt-get install -y
+      {{ step_ca_ykcs11_debs | map(attribute='name') | map('regex_replace', '^', '/var/cache/step-ca-debs/') | join(' ') }}
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+    LC_ALL: C # changed_when matches the untranslated summary line
+  register: step_ca_ykcs11_install
+  changed_when: "'0 upgraded, 0 newly installed' not in step_ca_ykcs11_install.stdout"
 
 - name: Install build tools
   ansible.builtin.package:
@@ -199,6 +219,8 @@
     state: started
     enabled: true
 
+# step-ca dlopens libykcs11 (the kms module-path) at start, so a ykcs11
+# upgrade needs a restart, not a rebuild.
 - name: Restart on config change # noqa: no-handler
   ansible.builtin.systemd_service:
     name: step-ca.service
@@ -207,7 +229,8 @@
     smallstep_certificates_git.changed or
     smallstep_ca_systemd_service_template.changed or
     homelab_root.changed or
-    homelab_intermediate.changed
+    homelab_intermediate.changed or
+    step_ca_ykcs11_install.changed
 
 - name: Get list of existing RA directories
   ansible.builtin.find:

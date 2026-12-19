@@ -1,0 +1,8 @@
+---
+# libykpiv2 + ykcs11 from a newer Ubuntu series (see tasks/main.yaml). 2.7.3-1 is the
+# newest build against libssl3t64; 2.7.3-2 needs libssl4, which noble doesn't have.
+step_ca_ykcs11_debs:
+  - name: libykpiv2_2.7.3-1_arm64.deb
+    sha256: fb3ece4d29f477315568ce1be171ba41320a4fd24abb541bda7b0ac0ede74d1c
+  - name: ykcs11_2.7.3-1_arm64.deb
+    sha256: def45ece9203380bdde863eb75641e2d62d1a3ad8d5fca5bff9255f1fa2ad303
