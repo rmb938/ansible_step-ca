@@ -184,6 +184,12 @@ TODO:
 
 ## Run
 
+Tailscale SSH uses `check`, which prints an approval URL that Ansible hides. Open the shared SSH connection
+by hand first (approve the URL it prints); Ansible reuses it for 30 minutes (see `ansible.cfg`):
+
 ```
+mkdir -p ~/.ansible/cp
+ssh -o ControlMaster=auto -o ControlPersist=30m -o 'ControlPath=~/.ansible/cp/%C' \
+  ubuntu@hl-us-homelab1-step-ca.tailnet-047c.ts.net true
 ansible-playbook -i hosts site.yaml -v --diff
 ```
