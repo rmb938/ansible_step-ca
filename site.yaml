@@ -4,6 +4,11 @@
   remote_user: ubuntu
   roles:
     - rmb938.bootstrap
+  vars:
+    # step-ca.us-homelab1.hl.rmb938.me. fluent-bit: cloud.* fields and the data stream
+    # logs-fluentbit-us_homelab1.hl.
+    cloud_provider: hl
+    cloud_region: us-homelab1
 
 - name: Step CA
   hosts: all
